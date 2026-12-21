@@ -20,8 +20,45 @@ entry=/usr/share/wayland-sessions/island.desktop
 launcher=/usr/local/bin/island-session
 paths=("$base" "$state" "$config" "$hypr" "$pill" "$fonts")
 backup=$HOME/.local/state/island-backups/$(date +%Y%m%d-%H%M%S)-$$
+startup=(hypr/hyprland.lua hypr/hyprland.conf systemd/user/waybar.service autostart/waybar.desktop)
+originals="$hypr/previous"
+restore_startup() {
+  local relative file
+  for relative in "${startup[@]}"; do
+    [[ -f "$originals/$relative.managed" ]] || continue
+    file="$HOME/.config/$relative"
+    if [[ -e $file || -L $file ]]; then
+      mkdir -p "$backup/changes/${relative%/*}"
+      mv -T "$file" "$backup/changes/$relative"
+    fi
+    if [[ -e $originals/$relative || -L $originals/$relative ]]; then
+      mv -T "$originals/$relative" "$file"
+    fi
+    unlink "$originals/$relative.managed"
+  done
+}
+enable_startup() {
+  local relative file
+  for relative in "${startup[@]}"; do
+    file="$HOME/.config/$relative"
+    mkdir -p "${file%/*}" "$originals/${relative%/*}"
+    if [[ -e $file || -L $file ]]; then
+      mv -T "$file" "$originals/$relative"
+    fi
+    touch "$originals/$relative.managed"
+    case "$relative" in
+      hypr/hyprland.lua) ln -s "$hypr/hypr/hyprland.lua" "$file" ;;
+      systemd/user/waybar.service) ln -s /dev/null "$file" ;;
+      autostart/waybar.desktop) printf '[Desktop Entry]\nType=Application\nName=Waybar\nHidden=true\n' > "$file" ;;
+    esac
+  done
+}
 if [[ $mode == --uninstall ]]; then
   [[ -f "$base/.island-version" && ${OMARCHY_PATH:-} != "$base" ]] || { echo "Run from another session after installing Island"; exit 1; }
+  if [[ -d $originals ]]; then
+    [[ -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || { echo "Sign out and uninstall from a text console."; exit 1; }
+    restore_startup
+  fi
   for f in "$entry" "$launcher"; do
     if [[ -f $f ]] && cmp -s "$f" "${f##*/}"; then sudo rm -- "$f"; fi
   done
@@ -57,10 +94,12 @@ if [[ $mode != --stage ]]; then
   [[ -r /etc/pam.d/hyprlock ]] || { echo "Missing hyprlock PAM service"; exit 1; }
 fi
 mkdir -p "$backup"
+activating=no
 registered=()
 created=()
 rollback() {
   trap - ERR INT TERM
+  if [[ $activating == yes ]]; then restore_startup; fi
   for f in "${registered[@]}"; do sudo rm -f -- "$f"; done
   for dest in "${created[@]}"; do
     save="$backup/${dest#"$HOME"/}"
@@ -115,8 +154,10 @@ else
   sudo install -Dm644 island.desktop "$entry"
   registered+=("$entry")
   if ! systemctl is-enabled bluetooth.service >/dev/null 2>&1; then echo "Bluetooth service is not enabled. The Bluetooth panel needs BlueZ running."; fi
-  echo 'Log out and select Island at login. Your Hyprland session is still available.'
+  echo "Reboot and sign in normally to Hyprland. Island starts automatically."
 fi
-echo 0.1.0 > "$base/.island-version"
+activating=yes
+enable_startup
+echo 0.1.1 > "$base/.island-version"
 trap - ERR INT TERM
 rmdir "$backup"

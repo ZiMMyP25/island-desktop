@@ -1,6 +1,6 @@
-# Island desktop 0.1.0 · personal preview
+# Island desktop 0.1.1 · personal preview
 
-A separate Hyprland login session for a fresh, up-to-date CachyOS x86-64 installation. The same Dynamic Island, clock, dock, wallpaper carousel, custom lock view and 185 ms desktop motion are included. This is a personal migration build. Keep it private, particularly the local fonts, icon artwork and wallpapers.
+The default Hyprland desktop for a fresh, up-to-date CachyOS x86-64 installation. The same Dynamic Island, clock, dock, wallpaper carousel, custom lock view and 185 ms desktop motion are included. This is a personal migration build. Keep it private, particularly the local fonts, icon artwork and wallpapers.
 
 ## Install
 
@@ -12,7 +12,9 @@ bash ~/Downloads/Island.run
 
 Review pacman's proposed transaction. The installer uses the configured distribution repositories, needs internet access for dependencies and builds the titlebars and wallpaper engine locally. Allow several minutes and at least 3 GB of spare disk space plus package downloads. Use a current Hyprland installation with Lua support, headers and start-hyprland. The tested version is 0.57.2. The installer expects the normal home directory layout, with no custom XDG configuration or state roots.
 
-Log out and choose **Island** at the login screen. Some display managers refresh their session list after a reboot. From a text console with no graphical session running, the same entry point is `/usr/local/bin/island-session`. The original Hyprland session remains available. A display manager configured for automatic login will still follow its original settings.
+Reboot and sign in normally. With Hyprland as the default desktop, your existing login screen opens Island automatically after authentication. You can also use the dedicated Island entry. The installer leaves the display manager’s password and automatic-login policies in place.
+
+The installer saves existing hyprland.lua and hyprland.conf files under ~/.config/island-desktop/previous and points the standard Hyprland configuration at Island. It also saves any user Waybar service and Waybar autostart entry, masks waybar.service and disables waybar.desktop for this account. These overrides apply across the account's sessions.
 
 ## First login
 
@@ -60,9 +62,9 @@ bash ~/Downloads/Island.run --check
 bash ~/Downloads/Island.run --extract ~/Island-source
 ```
 
-The integrity test detects damage. It does not authenticate the publisher. To rebuild from an extracted tree, run `bash build` inside it. To rebuild native parts after a Hyprland change, use `~/.local/share/island-desktop/bin/island-rebuild` from the fallback session. A version change also triggers a rebuild on next login. Future compositor APIs may require source changes.
+The integrity test detects damage. It does not authenticate the publisher. To rebuild from an extracted tree, run `bash build` inside it. To rebuild native parts after a Hyprland change, use `~/.local/share/island-desktop/bin/island-rebuild` from a text console. The dedicated Island entry also checks the Hyprland version at startup. Future compositor APIs may require source changes.
 
-To remove Island, sign out, choose the original Hyprland session and run the following as the installing user.
+To restore your previous Hyprland and Waybar startup files, sign out, press Ctrl + Alt + F3, log in as the installing user and run the command below. Reboot afterward.
 
 ```bash
 bash ~/Downloads/Island.run --uninstall
@@ -72,6 +74,6 @@ The installed copy also supports `bash ~/.local/share/island-desktop/install --u
 
 ## Validation and sources
 
-The configuration passed Hyprland verification. A nested session with Arch Hyprland 0.57.2 and QuickShell 0.3.2 loaded the dock, app search, custom lock preview, floating titlebars and wallpaper. Tests opened settings, launched Foot and switched from Ristretto to Nord. Setup and removal were exercised in disposable directories with system package changes and session registration simulated. The nested test isolated the desktop from the host's sleep and monitor-audio helpers. A clean CachyOS boot, display-manager login, real PAM authentication, suspend and physical hardware remain unverified.
+The configuration passed Hyprland verification. A nested session using default Hyprland startup with Arch Hyprland 0.57.2 and QuickShell 0.3.2 loaded the dock, app search, custom lock preview, floating titlebars and wallpaper. Tests opened settings, launched Foot and switched from Ristretto to Nord. Setup and removal were exercised in disposable directories with system package changes and session registration simulated. The nested test isolated the desktop from the host's sleep and monitor-audio helpers. A clean CachyOS boot, display-manager login, real PAM authentication, suspend and physical hardware remain unverified.
 
 Source credits include Omarchy 4.6.1 (LICENSE-Omarchy), omacom/omarchy-hyprland-titlebars v0.7.4 (runtime/titlebars), omacom/owe v0.2.20 (runtime/owe), the Cursor Accent plugin and Nunito (licenses alongside the components). The local theme pack and personal font assets retain their original terms. No permission to redistribute those assets is implied.

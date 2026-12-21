@@ -1,4 +1,8 @@
-local root = assert(os.getenv("OMARCHY_PATH"))
+local root = os.getenv("HOME") .. "/.local/share/island-desktop"
+hl.env("OMARCHY_PATH", root)
+hl.env("OMARCHY_PACKAGED_BIN_DIR", root .. "/bin")
+hl.env("OMARCHY_SYSTEM_BIN_DIR", "")
+hl.env("TERMINAL", "foot")
 dofile(root .. "/default/hypr/bootstrap.lua")
 package.path = os.getenv("HOME") .. "/.config/island-desktop/?.lua;" .. package.path
 omarchy_preinstalled_bindings = false
