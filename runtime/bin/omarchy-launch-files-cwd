@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# omarchy:summary=Launch Files in the active terminal's current directory
+
+exec thunar "$(omarchy-cmd-terminal-cwd)"

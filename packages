@@ -1,0 +1,12 @@
+quickshell hyprlock hyprsunset hyprpicker xdg-desktop-portal-hyprland
+qt6-imageformats qt6-multimedia qt6-svg qt6-shadertools
+python jq socat gum inotify-tools libnotify perl
+foot thunar nano xdg-utils grim slurp wl-clipboard
+networkmanager bluez bluez-utils brightnessctl ddcutil upower
+wireplumber libpulse pipewire-pulse ffmpegthumbnailer
+ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji
+python-pillow python-cairosvg xorg-xcursorgen imagemagick
+gcc cmake ninja pkgconf
+gtk3 playerctl
+wayland-protocols meson libepoxy ffmpeg mpv qrencode
+xorg-xwayland tesseract tesseract-data-eng wf-recorder btop

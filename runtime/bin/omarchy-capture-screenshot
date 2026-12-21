@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eo pipefail
+geometry=$(slurp) || exit
+grim -g "$geometry" - | wl-copy --type image/png

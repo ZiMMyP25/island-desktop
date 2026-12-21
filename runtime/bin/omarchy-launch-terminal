@@ -1,0 +1,9 @@
+#!/bin/bash
+if [[ $1 == --pid=* ]]; then
+  dir=$(readlink -f "/proc/${1#*=}/cwd") && cd "$dir" || :
+  shift
+fi
+if [[ $1 == --dir=* ]]; then cd "${1#*=}" || exit; shift; fi
+terminal=$(omarchy-default-terminal)
+if [[ $terminal != foot ]] && command -v "$terminal" >/dev/null; then exec "$terminal" "$@"; fi
+exec foot --config="$HOME/.config/island-desktop/hypr/foot.ini" "$@"

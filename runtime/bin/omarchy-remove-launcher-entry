@@ -1,0 +1,2 @@
+#!/bin/bash
+notify-send "Island" "Use the CachyOS package manager to remove ${2:-this application}."

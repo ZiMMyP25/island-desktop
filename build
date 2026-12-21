@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+target=${1:-../Island.run}
+temp=$(mktemp)
+trap 'rm -f -- "$temp"' EXIT
+tar --exclude=.git -cf - assets config runtime LICENSE-Omarchy install island-session island.desktop packages README.md archive-header build | zstd -3 -T4 >"$temp"
+sed "s/@DIGEST@/$(sha256sum "$temp"|cut -d' ' -f1)/" archive-header > "$target"
+cat "$temp" >> "$target"
+chmod 700 "$target"
+bash "$target" --verify

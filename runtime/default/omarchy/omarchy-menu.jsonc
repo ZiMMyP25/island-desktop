@@ -1,0 +1,742 @@
+{
+  "apps": {
+    "icon": "󰀻",
+    "label": "Apps",
+    "aliases": [
+      "app",
+      "applications"
+    ],
+    "provider": "apps",
+    "action": "omarchy-shell omarchy.dock apps"
+  },
+  "appearance": {
+    "icon": "󰏘",
+    "label": "Appearance",
+    "aliases": [
+      "style"
+    ]
+  },
+  "trigger": {
+    "icon": "󱓞",
+    "label": "Trigger"
+  },
+  "setup": {
+    "icon": "",
+    "label": "Setup",
+    "aliases": [
+      "settings"
+    ]
+  },
+  "system": {
+    "icon": "",
+    "label": "System",
+    "aliases": [
+      "power-menu"
+    ]
+  },
+  "system.lock": {
+    "icon": "",
+    "label": "Lock",
+    "action": "omarchy-system-lock"
+  },
+  "system.suspend": {
+    "label": "Suspend",
+    "action": "omarchy-system suspend"
+  },
+  "system.logout": {
+    "icon": "󰍃",
+    "label": "Logout",
+    "action": "omarchy-system logout"
+  },
+  "system.reboot": {
+    "icon": "󰜉",
+    "label": "Reboot",
+    "action": "omarchy-system reboot"
+  },
+  "system.shutdown": {
+    "icon": "󰐥",
+    "label": "Shutdown",
+    "action": "omarchy-system shutdown"
+  },
+  "appearance.theme": {
+    "icon": "󰸌",
+    "label": "Theme",
+    "aliases": [
+      "theme",
+      "themes"
+    ],
+    "action": "qs ipc -c island call island openPanel themes"
+  },
+  "appearance.background": {
+    "icon": "",
+    "label": "Background",
+    "aliases": [
+      "background",
+      "wallpaper"
+    ],
+    "action": "qs ipc -c island call island openPanel walls"
+  },
+  "appearance.font": {
+    "icon": "",
+    "label": "Font",
+    "provider": "fonts"
+  },
+  "appearance.top-bar": {
+    "icon": "󰍜",
+    "label": "Menu Bar"
+  },
+  "appearance.top-bar.hide": {
+    "icon": "󰈉",
+    "label": "Hide Bar",
+    "when": "! omarchy-toggle-enabled bar-off",
+    "action": "omarchy-toggle-bar"
+  },
+  "appearance.top-bar.show": {
+    "icon": "󰈈",
+    "label": "Show Bar",
+    "when": "omarchy-toggle-enabled bar-off",
+    "action": "omarchy-toggle-bar"
+  },
+  "appearance.top-bar.position": {
+    "icon": "",
+    "label": "Position Bar"
+  },
+  "appearance.top-bar.background": {
+    "icon": "󰂵",
+    "label": "Bar Background"
+  },
+  "appearance.top-bar.background.opaque": {
+    "icon": "󰝤",
+    "label": "Opaque Bar",
+    "checked": "[[ $(omarchy-bar background) == \"opaque\" ]]",
+    "action": "omarchy-bar background opaque"
+  },
+  "appearance.top-bar.background.glassy": {
+    "icon": "󰂵",
+    "label": "Glassy Bar",
+    "checked": "[[ $(omarchy-bar background) == \"glassy\" ]]",
+    "action": "omarchy-bar background glassy"
+  },
+  "appearance.top-bar.background.clear": {
+    "icon": "󰝣",
+    "label": "Clear Bar",
+    "checked": "[[ $(omarchy-bar background) == \"none\" ]]",
+    "action": "omarchy-bar background none"
+  },
+  "appearance.top-bar.indicators": {
+    "icon": "󰋽",
+    "label": "Bar Indicators"
+  },
+  "appearance.top-bar.indicators.battery-percentage-on": {
+    "icon": "󰁹",
+    "label": "Show Battery %",
+    "when": "omarchy-hw-laptop && [[ $(omarchy-bar get omarchy.power showPercentage) != true ]]",
+    "action": "omarchy-shell omarchy.power togglePercentage"
+  },
+  "appearance.top-bar.indicators.battery-percentage-off": {
+    "icon": "󰁹",
+    "label": "Hide Battery %",
+    "when": "omarchy-hw-laptop && [[ $(omarchy-bar get omarchy.power showPercentage) == true ]]",
+    "action": "omarchy-shell omarchy.power togglePercentage"
+  },
+  "appearance.top-bar.indicators.clock": {
+    "icon": "󰥔",
+    "label": "Clock"
+  },
+  "appearance.top-bar.indicators.clock.sunday-24h": {
+    "icon": "󰥔",
+    "label": "Sunday 14:30",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd HH:mm\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"dddd HH:mm\""
+  },
+  "appearance.top-bar.indicators.clock.sunday-12h": {
+    "icon": "󰥔",
+    "label": "Sunday 2:30 PM",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd h:mm AP\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"dddd h:mm AP\""
+  },
+  "appearance.top-bar.indicators.clock.sunday-seconds-24h": {
+    "icon": "󰥔",
+    "label": "Sunday 14:30:05",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd HH:mm:ss\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"dddd HH:mm:ss\""
+  },
+  "appearance.top-bar.indicators.clock.sunday-seconds-12h": {
+    "icon": "󰥔",
+    "label": "Sunday 2:30:05 PM",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"dddd h:mm:ss AP\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"dddd h:mm:ss AP\""
+  },
+  "appearance.top-bar.indicators.clock.time-24h": {
+    "icon": "󰥔",
+    "label": "14:30",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"HH:mm\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"HH:mm\""
+  },
+  "appearance.top-bar.indicators.clock.time-12h": {
+    "icon": "󰥔",
+    "label": "2:30 PM",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"h:mm AP\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"h:mm AP\""
+  },
+  "appearance.top-bar.indicators.clock.date-24h": {
+    "icon": "󰥔",
+    "label": "Sun 3 May 14:30",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"ddd d MMM HH:mm\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"ddd d MMM HH:mm\""
+  },
+  "appearance.top-bar.indicators.clock.date-12h": {
+    "icon": "󰥔",
+    "label": "Sun 3 May 2:30 PM",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"ddd d MMM h:mm AP\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"ddd d MMM h:mm AP\""
+  },
+  "appearance.top-bar.indicators.clock.week": {
+    "icon": "󰥔",
+    "label": "3 May W18 2026",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"d MMMM 'W'ww yyyy\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"d MMMM 'W'ww yyyy\""
+  },
+  "appearance.top-bar.indicators.clock.iso": {
+    "icon": "󰥔",
+    "label": "2026-05-03 14:30",
+    "when": "[[ $(omarchy-bar position) != \"left\" && $(omarchy-bar position) != \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock format) == \"yyyy-MM-dd HH:mm\" ]]",
+    "action": "omarchy-bar set jimmy.clock format \"yyyy-MM-dd HH:mm\""
+  },
+  "appearance.top-bar.indicators.clock.stacked-24h": {
+    "icon": "󰥔",
+    "label": "14 — 30",
+    "when": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'HH\\n—\\nmm' ]]",
+    "action": "omarchy-bar set jimmy.clock verticalFormat $'HH\\n—\\nmm'"
+  },
+  "appearance.top-bar.indicators.clock.stacked-12h": {
+    "icon": "󰥔",
+    "label": "2 — 30 PM",
+    "when": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'h\\n—\\nmm\\nAP' ]]",
+    "action": "omarchy-bar set jimmy.clock verticalFormat $'h\\n—\\nmm\\nAP'"
+  },
+  "appearance.top-bar.indicators.clock.stacked-date": {
+    "icon": "󰥔",
+    "label": "03 May W18 '26",
+    "when": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'dd\\nMMM\\n\\'W\\'ww\\n\\'\\'yy' ]]",
+    "action": "omarchy-bar set jimmy.clock verticalFormat $'dd\\nMMM\\n\\'W\\'ww\\n\\'\\'yy'"
+  },
+  "appearance.top-bar.indicators.clock.stacked-time": {
+    "icon": "󰥔",
+    "label": "14 30",
+    "when": "[[ $(omarchy-bar position) == \"left\" || $(omarchy-bar position) == \"right\" ]]",
+    "checked": "[[ $(omarchy-bar get omarchy.clock verticalFormat) == $'HH\\nmm' ]]",
+    "action": "omarchy-bar set jimmy.clock verticalFormat $'HH\\nmm'"
+  },
+  "appearance.top-bar.position.top": {
+    "icon": "󰁝",
+    "label": "Top Bar",
+    "action": "omarchy-bar position top"
+  },
+  "appearance.top-bar.position.bottom": {
+    "icon": "󰁅",
+    "label": "Bottom Bar",
+    "action": "omarchy-bar position bottom"
+  },
+  "appearance.top-bar.position.left": {
+    "icon": "󰁍",
+    "label": "Left Bar",
+    "action": "omarchy-bar position left"
+  },
+  "appearance.top-bar.position.right": {
+    "icon": "󰁔",
+    "label": "Right Bar",
+    "action": "omarchy-bar position right"
+  },
+  "appearance.dock": {
+    "icon": "󱂩",
+    "label": "Dock"
+  },
+  "appearance.dock.visibility": {
+    "icon": "󰈈",
+    "label": "Dock Visibility"
+  },
+  "appearance.dock.visibility.always": {
+    "icon": "󰈈",
+    "label": "Show Dock",
+    "checked": "[[ $(omarchy-dock visibility) == \"always\" ]]",
+    "action": "omarchy-dock visibility always"
+  },
+  "appearance.dock.visibility.first-app": {
+    "icon": "󰖯",
+    "label": "Hide Dock on App",
+    "checked": "[[ $(omarchy-dock visibility) == \"first-app\" ]]",
+    "action": "omarchy-dock visibility first-app"
+  },
+  "appearance.dock.visibility.hidden": {
+    "icon": "󰈉",
+    "label": "Hide Dock",
+    "checked": "[[ $(omarchy-dock visibility) == \"hidden\" ]]",
+    "action": "omarchy-dock visibility hidden"
+  },
+  "appearance.dock.visibility.off": {
+    "icon": "󰅖",
+    "label": "Disable Dock",
+    "checked": "[[ $(omarchy-dock visibility) == \"off\" ]]",
+    "action": "omarchy-dock visibility off"
+  },
+  "appearance.dock.background": {
+    "icon": "󰂵",
+    "label": "Dock Background"
+  },
+  "appearance.dock.background.auto": {
+    "icon": "󰁨",
+    "label": "Auto Dock",
+    "checked": "[[ $(omarchy-dock background) == \"auto\" ]]",
+    "action": "omarchy-dock background auto"
+  },
+  "appearance.dock.background.glassy": {
+    "icon": "󰂵",
+    "label": "Glassy Dock",
+    "checked": "[[ $(omarchy-dock background) == \"glassy\" ]]",
+    "action": "omarchy-dock background glassy"
+  },
+  "appearance.dock.background.clear": {
+    "icon": "󰝣",
+    "label": "Clear Dock",
+    "checked": "[[ $(omarchy-dock background) == \"none\" ]]",
+    "action": "omarchy-dock background none"
+  },
+  "appearance.dock.position": {
+    "icon": "",
+    "label": "Dock Position"
+  },
+  "appearance.dock.position.top": {
+    "icon": "󰁝",
+    "label": "Top Dock",
+    "when": "[[ $(omarchy-bar position) != \"top\" ]] || omarchy-toggle-enabled bar-off",
+    "checked": "[[ $(omarchy-dock position) == \"top\" ]]",
+    "action": "omarchy-dock position top"
+  },
+  "appearance.dock.position.bottom": {
+    "icon": "󰁅",
+    "label": "Bottom Dock",
+    "when": "[[ $(omarchy-bar position) != \"bottom\" ]] || omarchy-toggle-enabled bar-off",
+    "checked": "[[ $(omarchy-dock position) == \"bottom\" ]]",
+    "action": "omarchy-dock position bottom"
+  },
+  "appearance.dock.position.left": {
+    "icon": "󰁍",
+    "label": "Left Dock",
+    "when": "[[ $(omarchy-bar position) != \"left\" ]] || omarchy-toggle-enabled bar-off",
+    "checked": "[[ $(omarchy-dock position) == \"left\" ]]",
+    "action": "omarchy-dock position left"
+  },
+  "appearance.dock.position.right": {
+    "icon": "󰁔",
+    "label": "Right Dock",
+    "when": "[[ $(omarchy-bar position) != \"right\" ]] || omarchy-toggle-enabled bar-off",
+    "checked": "[[ $(omarchy-dock position) == \"right\" ]]",
+    "action": "omarchy-dock position right"
+  },
+  "appearance.windows": {
+    "icon": "󰖲",
+    "label": "Windows"
+  },
+  "appearance.windows.gaps-on": {
+    "icon": "",
+    "label": "Window Gaps On",
+    "when": "omarchy-hyprland-toggle-enabled window-no-gaps",
+    "action": "omarchy-hyprland-window-gaps-toggle"
+  },
+  "appearance.windows.gaps-off": {
+    "icon": "",
+    "label": "Window Gaps Off",
+    "when": "! omarchy-hyprland-toggle-enabled window-no-gaps",
+    "action": "omarchy-hyprland-window-gaps-toggle"
+  },
+  "appearance.windows.corners": {
+    "icon": "󰘇",
+    "label": "Window Corners"
+  },
+  "appearance.windows.corners.theme": {
+    "icon": "󰏘",
+    "label": "Theme Corners",
+    "checked": "[[ $(omarchy-hyprland-corners) == \"theme\" ]]",
+    "action": "omarchy-hyprland-corners theme"
+  },
+  "appearance.windows.corners.sharp": {
+    "icon": "󰝣",
+    "label": "Sharp Corners",
+    "checked": "[[ $(omarchy-hyprland-corners) == \"sharp\" ]]",
+    "action": "omarchy-hyprland-corners sharp"
+  },
+  "appearance.windows.corners.rounded": {
+    "icon": "󰘇",
+    "label": "Rounded Corners",
+    "checked": "[[ $(omarchy-hyprland-corners) == \"rounded\" ]]",
+    "action": "omarchy-hyprland-corners rounded"
+  },
+  "appearance.windows.transparency": {
+    "icon": "󰂵",
+    "label": "Window Opacity"
+  },
+  "appearance.windows.transparency.opaque": {
+    "icon": "󰝤",
+    "label": "Opaque Windows",
+    "checked": "[[ $(omarchy-hyprland-window-transparency) == \"opaque\" ]]",
+    "action": "omarchy-hyprland-window-transparency opaque"
+  },
+  "appearance.windows.transparency.transparent": {
+    "icon": "󰝣",
+    "label": "Transparent Windows",
+    "checked": "[[ $(omarchy-hyprland-window-transparency) == \"transparent\" ]]",
+    "action": "omarchy-hyprland-window-transparency transparent"
+  },
+  "appearance.windows.transparency.glassy": {
+    "icon": "󰂵",
+    "label": "Glassy Windows",
+    "checked": "[[ $(omarchy-hyprland-window-transparency) == \"glassy\" ]]",
+    "action": "omarchy-hyprland-window-transparency glassy"
+  },
+  "appearance.windows.one-window-ratio-on": {
+    "icon": "",
+    "label": "1-Window Ratio On",
+    "when": "! omarchy-hyprland-toggle-enabled single-window-aspect-ratio",
+    "action": "omarchy-hyprland-window-single-square-aspect-toggle"
+  },
+  "appearance.windows.one-window-ratio-off": {
+    "icon": "",
+    "label": "1-Window Ratio Off",
+    "when": "omarchy-hyprland-toggle-enabled single-window-aspect-ratio",
+    "action": "omarchy-hyprland-window-single-square-aspect-toggle"
+  },
+  "appearance.workspace-layout": {
+    "icon": "󱂬",
+    "label": "Workspace Layout",
+    "title": "Default Workspace Layout"
+  },
+  "appearance.workspace-layout.dwindle": {
+    "icon": "󱓻",
+    "label": "Tiling",
+    "checked": "[[ $(omarchy-hyprland-workspace-layout-default) == \"dwindle\" ]]",
+    "action": "omarchy-hyprland-workspace-layout-default dwindle"
+  },
+  "appearance.workspace-layout.floating": {
+    "icon": "󰔶",
+    "label": "Floating",
+    "checked": "[[ $(omarchy-hyprland-workspace-layout-default) == \"floating\" ]]",
+    "action": "omarchy-hyprland-workspace-layout-default floating"
+  },
+  "appearance.workspace-layout.scrolling": {
+    "icon": "󰝥",
+    "label": "Scrolling",
+    "checked": "[[ $(omarchy-hyprland-workspace-layout-default) == \"scrolling\" ]]",
+    "action": "omarchy-hyprland-workspace-layout-default scrolling"
+  },
+  "appearance.animations-on": {
+    "icon": "󰗘",
+    "label": "Animations On",
+    "when": "omarchy-hyprland-animations-off",
+    "action": "omarchy-toggle-animations"
+  },
+  "appearance.animations-off": {
+    "icon": "󰗘",
+    "label": "Animations Off",
+    "when": "! omarchy-hyprland-animations-off",
+    "action": "omarchy-toggle-animations"
+  },
+  "trigger.toggle": {
+    "icon": "󰔎",
+    "label": "Toggle",
+    "aliases": [
+      "toggle",
+      "toggles"
+    ]
+  },
+  "trigger.toggle.idle-lock-on": {
+    "icon": "",
+    "label": "Stay Awake",
+    "when": "[[ ! -f ~/.local/state/omarchy/indicators/stay-awake ]]",
+    "action": "omarchy-toggle-idle"
+  },
+  "trigger.toggle.idle-lock-off": {
+    "icon": "",
+    "label": "Allow Sleep",
+    "when": "[[ -f ~/.local/state/omarchy/indicators/stay-awake ]]",
+    "action": "omarchy-toggle-idle"
+  },
+  "trigger.toggle.notifications-on": {
+    "icon": "󰂛",
+    "label": "Notifications On",
+    "when": "[[ $(omarchy-shell notifications isDnd) == on ]]",
+    "action": "omarchy-toggle-notification-silencing"
+  },
+  "trigger.toggle.notifications-off": {
+    "icon": "󰂛",
+    "label": "Silence Notifications",
+    "when": "[[ $(omarchy-shell notifications isDnd) != on ]]",
+    "action": "omarchy-toggle-notification-silencing"
+  },
+  "trigger.toggle.nightlight-on": {
+    "icon": "󰔎",
+    "label": "Nightlight On",
+    "when": "[[ $(omarchy-toggle-nightlight --status) != *'\"enabled\":true'* ]]",
+    "action": "omarchy-toggle-nightlight"
+  },
+  "trigger.toggle.nightlight-off": {
+    "icon": "󰔎",
+    "label": "Nightlight Off",
+    "when": "[[ $(omarchy-toggle-nightlight --status) == *'\"enabled\":true'* ]]",
+    "action": "omarchy-toggle-nightlight"
+  },
+  "trigger.clipboard-history": {
+    "icon": "󰅇",
+    "label": "Clipboard History",
+    "action": "qs ipc -c island call island openPanel clip"
+  },
+  "trigger.capture": {
+    "icon": "",
+    "label": "Capture",
+    "aliases": [
+      "capture",
+      "screenshot",
+      "screenrecord",
+      "screen-record",
+      "screenrecording"
+    ]
+  },
+  "trigger.capture.screenshot": {
+    "icon": "",
+    "label": "Screenshot",
+    "action": "omarchy-capture-screenshot"
+  },
+  "trigger.hardware": {
+    "icon": "",
+    "label": "Hardware",
+    "aliases": [
+      "hardware",
+      "hw"
+    ]
+  },
+  "trigger.hardware.laptop-display-on": {
+    "icon": "󰛧",
+    "label": "Laptop Display On",
+    "when": "omarchy-hw-laptop && omarchy-hyprland-toggle-enabled internal-monitor-disable",
+    "action": "omarchy-hyprland-monitor-internal toggle"
+  },
+  "trigger.hardware.laptop-display-off": {
+    "icon": "󰛧",
+    "label": "Laptop Display Off",
+    "when": "omarchy-hw-laptop && ! omarchy-hyprland-toggle-enabled internal-monitor-disable",
+    "action": "omarchy-hyprland-monitor-internal toggle"
+  },
+  "trigger.hardware.mirror-display-on": {
+    "icon": "󰍹",
+    "label": "Mirror Display On",
+    "when": "omarchy-hw-laptop && ! omarchy-hyprland-toggle-enabled internal-monitor-mirror",
+    "action": "omarchy-hyprland-monitor-internal-mirror toggle"
+  },
+  "trigger.hardware.mirror-display-off": {
+    "icon": "󰍹",
+    "label": "Mirror Display Off",
+    "when": "omarchy-hw-laptop && omarchy-hyprland-toggle-enabled internal-monitor-mirror",
+    "action": "omarchy-hyprland-monitor-internal-mirror toggle"
+  },
+  "trigger.hardware.touchpad-on": {
+    "icon": "󰟸",
+    "label": "Enable Touchpad",
+    "when": "omarchy-hw-touchpad && [[ -f ~/.local/state/omarchy/toggles/hypr/touchpad-disabled-name ]]",
+    "action": "omarchy-device-touchpad"
+  },
+  "trigger.hardware.touchpad-off": {
+    "icon": "󰟸",
+    "label": "Disable Touchpad",
+    "when": "omarchy-hw-touchpad && [[ ! -f ~/.local/state/omarchy/toggles/hypr/touchpad-disabled-name ]]",
+    "action": "omarchy-device-touchpad"
+  },
+  "trigger.hardware.touchscreen-on": {
+    "icon": "󰆽",
+    "label": "Enable Touchscreen",
+    "when": "omarchy-hw-touchscreen && [[ -f ~/.local/state/omarchy/toggles/hypr/touchscreen-disabled-name ]]",
+    "action": "omarchy-device-touchscreen"
+  },
+  "trigger.hardware.touchscreen-off": {
+    "icon": "󰆽",
+    "label": "Disable Touchscreen",
+    "when": "omarchy-hw-touchscreen && [[ ! -f ~/.local/state/omarchy/toggles/hypr/touchscreen-disabled-name ]]",
+    "action": "omarchy-device-touchscreen"
+  },
+  "setup.default": {
+    "icon": "",
+    "label": "Defaults",
+    "aliases": [
+      "default",
+      "defaults"
+    ]
+  },
+  "setup.default.browser": {
+    "icon": "",
+    "label": "Browser",
+    "title": "Default Browser"
+  },
+  "setup.default.browser.chromium": {
+    "icon": "",
+    "label": "Chromium",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"chromium\" ]]",
+    "action": "omarchy-default-browser chromium"
+  },
+  "setup.default.browser.chrome": {
+    "icon": "󰊯",
+    "label": "Chrome",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"chrome\" ]]",
+    "action": "omarchy-default-browser chrome"
+  },
+  "setup.default.browser.brave": {
+    "icon": "󰖟",
+    "label": "Brave",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"brave\" ]]",
+    "action": "omarchy-default-browser brave"
+  },
+  "setup.default.browser.brave-origin": {
+    "icon": "󰖟",
+    "label": "Brave Origin",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"brave-origin\" ]]",
+    "action": "omarchy-default-browser brave-origin"
+  },
+  "setup.default.browser.edge": {
+    "icon": "󰇩",
+    "label": "Edge",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"edge\" ]]",
+    "action": "omarchy-default-browser edge"
+  },
+  "setup.default.browser.firefox": {
+    "icon": "",
+    "label": "Firefox",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"firefox\" ]]",
+    "action": "omarchy-default-browser firefox"
+  },
+  "setup.default.browser.zen": {
+    "icon": "󰖟",
+    "label": "Zen",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"zen\" ]]",
+    "action": "omarchy-default-browser zen"
+  },
+  "setup.default.browser.ladybird": {
+    "icon": "",
+    "iconFont": "omarchy",
+    "label": "Ladybird",
+    "checked": "[[ \"$(omarchy-default-browser)\" == \"ladybird\" ]]",
+    "action": "omarchy-default-browser ladybird"
+  },
+  "setup.default.terminal": {
+    "icon": "",
+    "label": "Terminal",
+    "title": "Default Terminal"
+  },
+  "setup.default.terminal.alacritty": {
+    "icon": "",
+    "label": "Alacritty",
+    "checked": "[[ \"$(omarchy-default-terminal)\" == \"alacritty\" ]]",
+    "action": "omarchy-default-terminal alacritty"
+  },
+  "setup.default.terminal.foot": {
+    "icon": "",
+    "label": "Foot",
+    "checked": "[[ \"$(omarchy-default-terminal)\" == \"foot\" ]]",
+    "action": "omarchy-default-terminal foot"
+  },
+  "setup.default.terminal.ghostty": {
+    "icon": "",
+    "label": "Ghostty",
+    "checked": "[[ \"$(omarchy-default-terminal)\" == \"ghostty\" ]]",
+    "action": "omarchy-default-terminal ghostty"
+  },
+  "setup.default.terminal.kitty": {
+    "icon": "",
+    "label": "Kitty",
+    "checked": "[[ \"$(omarchy-default-terminal)\" == \"kitty\" ]]",
+    "action": "omarchy-default-terminal kitty"
+  },
+  "setup.config": {
+    "icon": "",
+    "label": "Config"
+  },
+  "setup.config.hyprland": {
+    "icon": "",
+    "label": "Hyprland",
+    "action": "omarchy-launch-editor \"$HOME/.config/hypr/hyprland.lua\""
+  },
+  "setup.keyboard": {
+    "icon": "",
+    "label": "Keyboard"
+  },
+  "setup.keyboard.keybindings": {
+    "icon": "",
+    "label": "Keybindings",
+    "when": "[[ -f ~/.config/hypr/bindings.lua ]]",
+    "action": "omarchy-launch-editor \"$HOME/.config/hypr/bindings.lua\""
+  },
+  "setup.input": {
+    "icon": "",
+    "label": "Input",
+    "when": "[[ -f ~/.config/hypr/input.lua ]]",
+    "action": "omarchy-launch-editor \"$HOME/.config/hypr/input.lua\""
+  },
+  "setup.region": {
+    "icon": "󰇧",
+    "label": "Region"
+  },
+  "setup.region.language": {
+    "icon": "",
+    "label": "Language",
+    "provider": "languages"
+  },
+  "setup.region.timezone": {
+    "icon": "",
+    "label": "Timezone",
+    "action": "omarchy-menu-timezone"
+  },
+  "setup.network": {
+    "icon": "󰛳",
+    "label": "Network",
+    "aliases": [
+      "network"
+    ]
+  },
+  "setup.network.qr": {
+    "icon": "󰐲",
+    "label": "QR Code",
+    "aliases": [
+      "wifi-qr"
+    ],
+    "when": "omarchy-network-wifi-connected",
+    "action": "omarchy-shell shell summon omarchy.wifiqr"
+  },
+  "setup.network.connections": {
+    "label": "Connections and DNS",
+    "action": "foot nmtui",
+    "aliases": [
+      "dns",
+      "hostname",
+      "ethernet",
+      "wifi"
+    ]
+  },
+  "setup.keyboard.layout": {
+    "label": "Layout and input methods",
+    "action": "omarchy-launch-editor \"$HOME/.config/island-desktop/hypr/input.lua\""
+  },
+  "setup.default.editor": {
+    "label": "Text editor",
+    "action": "omarchy-launch-editor \"$HOME/.config/island-desktop/editor\""
+  }
+}

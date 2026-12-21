@@ -1,0 +1,33 @@
+#!/bin/bash
+# Tie the desktop services to this compositor and its private session socket.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP HYPRLAND_INSTANCE_SIGNATURE
+hyprsunset -i &
+night=$!
+owed --prepare-intro "$(omarchy-theme-bg-boot-intro --resolve-startup 2>/dev/null)" &
+wall=$!
+omarchy-launch-shell &
+shell=$!
+island-audio &
+cleanup() {
+  kill "$night" "$wall" "$shell" 2>/dev/null || :
+  [[ -z ${sleep_pid:-} ]] || kill -- "-$sleep_pid" 2>/dev/null || :
+}
+trap cleanup EXIT
+trap 'exit 0' HUP TERM INT
+while hyprctl -j monitors >/dev/null 2>&1; do
+  if [[ -z ${sleep_pid:-} ]] || ! kill -0 "$sleep_pid" 2>/dev/null; then
+    setsid omarchy-system-sleep-monitor &
+    sleep_pid=$!
+  fi
+  qs -n -c island &
+  pill=$!
+  while kill -0 "$pill" 2>/dev/null; do
+    wait -n "$pill" "$sleep_pid" 2>/dev/null
+    if ! kill -0 "$sleep_pid" 2>/dev/null && kill -0 "$pill" 2>/dev/null; then
+      sleep 2
+      setsid omarchy-system-sleep-monitor &
+      sleep_pid=$!
+    fi
+  done
+  sleep 1
+done

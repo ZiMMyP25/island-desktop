@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eo pipefail
+geometry=$(slurp) || exit
+grim -g "$geometry" - | tesseract stdin stdout | wl-copy

@@ -1,0 +1,10 @@
+#!/bin/bash
+case "$1" in
+  '') exec xdg-settings get default-web-browser ;;
+  chrome) id=google-chrome ;;
+  brave) id=brave-browser ;;
+  *) id=$1 ;;
+esac
+[[ $id =~ ^[a-zA-Z0-9_-]+$ ]] || exit 1
+[[ -f /usr/share/applications/$id.desktop || -f $HOME/.local/share/applications/$id.desktop ]] || { notify-send "Browser not installed" "$id"; exit 1; }
+exec xdg-settings set default-web-browser "$id.desktop"

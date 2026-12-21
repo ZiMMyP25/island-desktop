@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Island
+Comment=Island desktop on Hyprland
+Exec=/usr/local/bin/island-session
+Type=Application
+DesktopNames=Hyprland

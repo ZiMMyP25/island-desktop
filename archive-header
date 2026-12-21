@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+umask 022
+if [[ ${1:-} == --help ]]; then
+  echo 'bash Island.run [--check | --install | --uninstall | --extract DIR | --verify]'
+  exit
+fi
+if [[ ${1:-} == --extract ]]; then
+  out=${2:?Choose a new directory}
+  mkdir -m 700 -- "$out"
+else
+  cache=${XDG_CACHE_HOME:-$HOME/.cache}
+  mkdir -p "$cache"
+  out=$(mktemp -d "$cache/island.XXXXXXXX")
+  trap 'rm -rf -- "$out"' EXIT
+fi
+offset=$(awk '/^__ISLAND_PAYLOAD__$/ {print NR+1; exit}' "$0")
+payload() { tail -n +"$offset" -- "$0"; }
+[[ $(payload | sha256sum | cut -d' ' -f1) == @DIGEST@ ]] || { echo 'Incomplete or damaged Island archive.' >&2; exit 1; }
+if [[ ${1:-} == --verify ]]; then echo 'Island archive intact.'; exit; fi
+payload | bsdtar -xf - -C "$out"
+if [[ ${1:-} == --extract ]]; then echo "Source extracted to $out"; exit; fi
+bash "$out/install" "$@"
+exit 0
+__ISLAND_PAYLOAD__

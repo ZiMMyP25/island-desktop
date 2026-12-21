@@ -1,0 +1,88 @@
+{
+  "bar": {
+    "background": "none",
+    "layout": {
+      "center": [
+        {
+          "format": "HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "jimmy.clock",
+          "verticalFormat": "HH\n\u2014\nmm"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators"
+        }
+      ],
+      "centerEnd": [],
+      "left": [
+        {
+          "id": "omarchy.menu"
+        },
+        {
+          "id": "jimmy.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "id": "jimmy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.power"
+        },
+        {
+          "id": "jimmy.session"
+        }
+      ],
+      "tray": []
+    },
+    "position": "top"
+  },
+  "cloneSourceRestores": [
+    "jimmy.lock"
+  ],
+  "disabledPlugins": [
+    "omarchy.lock", "omarchy.local-models"
+  ],
+  "dock": {
+    "pinned": [
+      "dev.noctalia.luciole",
+      "brave-origin",
+      "google-chrome",
+      "foot",
+      "chatgpt",
+      "spotify",
+      "helium",
+      "YouTube",
+      "battlenet"
+    ],
+    "position": "bottom",
+    "visibility": "first-app"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 0
+  },
+  "plugins": [
+    {
+      "id": "io.github.smoothpixels.cursor-accent"
+    },
+    {
+      "id": "jimmy.lock"
+    }
+  ],
+  "version": 1
+}

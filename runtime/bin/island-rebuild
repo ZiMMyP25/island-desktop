@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+base=$HOME/.local/share/island-desktop
+cmake -S "$base/titlebars" -B "$base/build" -G Ninja --fresh
+cmake --build "$base/build" -j2
+cp "$base/build/titlebars.so" "$base/titlebars/new.so"
+mv "$base/titlebars/new.so" "$base/titlebars/titlebars.so"
+pkg-config --modversion hyprland > "$base/titlebars/built-for"
+meson setup "$base/owe-build" "$base/owe" --buildtype=release --reconfigure
+meson compile -C "$base/owe-build" -j 2 owe owed owe-render
+cp "$base/owe-build"/src/{cli/owe,daemon/owed,render/owe-render} "$base/bin/"

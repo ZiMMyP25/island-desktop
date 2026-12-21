@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cd "$(dirname "$(realpath "$0")")"
+[[ $EUID != 0 ]] || { echo "Run as your regular login user."; exit 1; }
+mode=${1:---install}
+case "$mode" in
+  --stage) [[ $# == 2 && -d $2 && -z $(ls -A "$2") ]] || { echo "Stage needs an empty directory"; exit 1; }
+           export HOME="$(realpath "$2")";;
+  --install|--uninstall|--check) ;;
+  *) echo "Use --check, --install, --uninstall or --stage EMPTY_DIRECTORY"; exit 2;;
+esac
+[[ $HOME =~ ^/[a-zA-Z0-9_./-]+$ ]] || { echo "Unsupported home path"; exit 1; }
+base=$HOME/.local/share/island-desktop
+state=$HOME/.local/state/omarchy
+config=$HOME/.config/omarchy
+hypr=$HOME/.config/island-desktop
+pill=$HOME/.config/quickshell/island
+fonts=$HOME/.local/share/fonts/island-desktop
+entry=/usr/share/wayland-sessions/island.desktop
+launcher=/usr/local/bin/island-session
+paths=("$base" "$state" "$config" "$hypr" "$pill" "$fonts")
+backup=$HOME/.local/state/island-backups/$(date +%Y%m%d-%H%M%S)-$$
+if [[ $mode == --uninstall ]]; then
+  [[ -f "$base/.island-version" && ${OMARCHY_PATH:-} != "$base" ]] || { echo "Run from another session after installing Island"; exit 1; }
+  for f in "$entry" "$launcher"; do
+    if [[ -f $f ]] && cmp -s "$f" "${f##*/}"; then sudo rm -- "$f"; fi
+  done
+  for dest in "${paths[@]}"; do
+    [[ -e $dest ]] || continue
+    save="$backup/${dest#"$HOME"/}"
+    mkdir -p "$(dirname "$save")"
+    mv "$dest" "$save"
+  done
+  fc-cache -f >/dev/null
+  echo "Island removed. Files retained at $backup"
+  exit
+fi
+command -v Hyprland >/dev/null || { echo 'Install Hyprland first'; exit 1; }
+for dest in "${paths[@]}"; do
+  if [[ -e $dest || -L $dest ]]; then
+    echo "Already in use: $dest. Use a fresh account or uninstall Island first."
+    exit 1
+  fi
+done
+if [[ $mode != --stage ]]; then
+  for f in "$entry" "$launcher"; do
+    [[ ! -e $f && ! -L $f ]] || { echo "$f already exists"; exit 1; }
+  done
+  deps=($(cat packages))
+  pacman -T power-profiles-daemon >/dev/null || command -v powerprofilesctl >/dev/null || deps+=(power-profiles-daemon)
+  if (( $(vercmp "$(pkg-config --modversion hyprland 2>/dev/null || pacman -Q hyprland | cut -d" " -f2)" 0.57.0) < 0 )); then echo "Island requires Hyprland 0.57 or later with Lua support"; exit 1; fi
+  echo "Packages to check: ${deps[*]}"
+  [[ $mode != --check ]] || exit 0
+  [[ -x /usr/bin/start-hyprland ]] || { echo "Install Hyprland with start-hyprland"; exit 1; }
+  sudo pacman -S --needed -- "${deps[@]}"
+  [[ -r /usr/share/pkgconfig/hyprland.pc || -r /usr/lib/pkgconfig/hyprland.pc ]] || pkg-config --exists hyprland || { echo "Missing Hyprland development headers"; exit 1; }
+  [[ -r /etc/pam.d/hyprlock ]] || { echo "Missing hyprlock PAM service"; exit 1; }
+fi
+mkdir -p "$backup"
+registered=()
+created=()
+rollback() {
+  trap - ERR INT TERM
+  for f in "${registered[@]}"; do sudo rm -f -- "$f"; done
+  for dest in "${created[@]}"; do
+    save="$backup/${dest#"$HOME"/}"
+    mkdir -p "$(dirname "$save")"
+    mv "$dest" "$save" || :
+  done
+  echo "Installation stopped. Staged files saved at $backup."
+  exit 1
+}
+trap rollback ERR INT TERM
+for dest in "${paths[@]}"; do
+  mkdir -p "$(dirname "$dest")"
+  mkdir "$dest"
+  created+=("$dest")
+done
+cp -a runtime/. "$base/"
+cp LICENSE-Omarchy island.desktop island-session install "$base/"
+cp -a config/island/. "$pill/"
+cp -a config/omarchy/. "$config/"
+cp -a config/hypr "$hypr/"
+mkdir -p "$state"/{current,notifications,indicators,monitors} "$config"/{extensions,themes,icons,themed,backgrounds}
+cp -a config/toggles "$state/"
+cp -a config/workspace-layouts "$state/"
+cp -a assets/theme "$state/current/"
+cp -a assets/whitesur "$config/icons/"
+cp -a "$config/icons/whitesur" "$state/current/icons"
+printf 'whitesur\n' > "$state/current/icons.name"
+printf 'ristretto\n' > "$state/current/theme.name"
+ln -s "$state/current/theme/backgrounds/0-launch.webp" "$state/current/background"
+cp -a assets/fonts/. "$fonts/"
+python - "$base" "$config" "$pill" <<'PY'
+from pathlib import Path
+import sys
+for root in map(Path,sys.argv[1:]):
+ for p in root.rglob('*'):
+  if not p.is_file() or p.is_symlink() or (p.suffix not in ('.js','.qml','.lua','.jsonc','.sh') and p.parent.name!='bin'):continue
+  s=p.read_text()
+  new=s.replace('/usr/share/omarchy',sys.argv[1]).replace('/usr/bin/omarchy-',sys.argv[1]+'/bin/omarchy-').replace('/.config/hypr/','/.config/island-desktop/hypr/')
+  if new!=s:p.write_text(new)
+PY
+if [[ $mode == --install ]]; then
+  echo "Building titlebars and wallpaper engine for this system..."
+  "$base/bin/island-rebuild"
+fi
+if [[ $mode == --stage ]]; then
+  echo "Staged in $HOME"
+else
+  if ! "$base/session" --verify 2>&1 | tee "$base/verify.log" | grep "config ok"; then cat "$base/verify.log"; rollback; fi
+  fc-cache -f "$fonts"
+  sudo install -Dm755 island-session "$launcher"
+  registered+=("$launcher")
+  sudo install -Dm644 island.desktop "$entry"
+  registered+=("$entry")
+  if ! systemctl is-enabled bluetooth.service >/dev/null 2>&1; then echo "Bluetooth service is not enabled. The Bluetooth panel needs BlueZ running."; fi
+  echo 'Log out and select Island at login. Your Hyprland session is still available.'
+fi
+echo 0.1.0 > "$base/.island-version"
+trap - ERR INT TERM
+rmdir "$backup"

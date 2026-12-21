@@ -1,0 +1,4 @@
+#!/bin/bash
+editor=$(head -n1 "$HOME/.config/island-desktop/editor" 2>/dev/null)
+command -v "$editor" >/dev/null || editor=nano
+exec omarchy-launch-terminal "$editor" "$@"

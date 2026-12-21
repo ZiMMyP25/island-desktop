@@ -1,0 +1,16 @@
+#!/bin/bash
+base=$HOME/.local/share/island-desktop
+echo "Island $(cat "$base/.island-version")"
+pacman -Q quickshell hyprland hyprlock
+for cmd in qs foot thunar nmcli wpctl hyprsunset bluetoothctl powerprofilesctl; do
+  command -v "$cmd" || echo "Missing $cmd"
+done
+test -r /etc/pam.d/hyprlock || echo "PAM service missing"
+"$base/session" --verify
+if [[ ${OMARCHY_PATH:-} == "$base" && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  hyprctl configerrors
+  qs ipc -c island show
+  omarchy-menu ping
+  omarchy-shell lock status
+  wpctl status
+fi

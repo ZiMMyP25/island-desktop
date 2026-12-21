@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "jimmy.session",
+  "name": "Session Menu",
+  "version": "1.0.0",
+  "author": "jimmy",
+  "description": "Lock, log out, restart or shut down from the bar.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Session Menu", "description": "Power and session actions", "category": "System", "allowMultiple": false, "defaultSection": "right" }
+}

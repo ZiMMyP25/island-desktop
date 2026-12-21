@@ -1,0 +1,5 @@
+#!/bin/bash
+if [[ -x "$HOME/.local/share/island-desktop/session" ]]; then
+  exec "$HOME/.local/share/island-desktop/session"
+fi
+exec /usr/bin/start-hyprland

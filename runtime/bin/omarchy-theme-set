@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+name=${1:?theme}
+[[ $name =~ ^[a-zA-Z0-9_-]+$ ]] || exit 2
+source="$OMARCHY_PATH/themes/$name"
+[[ -r $source/colors.toml ]] || exit 1
+cd "$HOME/.local/state/omarchy/current"
+exec 9>"${XDG_RUNTIME_DIR:?}/island-theme.lock"
+flock 9
+[[ ! -e next-theme ]] || exit 1
+cp -r "$source" next-theme
+trap 'rm -rf next-theme' EXIT
+omarchy-theme-set-templates
+test -s next-theme/shell.toml
+test -s next-theme/hyprland.lua
+bg=$(find next-theme/backgrounds -maxdepth 1 -type f -iregex '.*\.\(webp\|jpg\|jpeg\|png\)' -printf '%f\n' | sort | head -1)
+test -n "$bg"
+previous=$(mktemp -d .previous.XXXXXX)
+mv theme "$previous/"
+mv next-theme theme || { mv "$previous/theme" theme; exit 1; }
+printf '%s\n' "$name" > theme.name
+omarchy-theme-bg-set "$PWD/theme/backgrounds/$bg"
+date +%s%N > theme.generation
+hyprctl reload
+rm -rf "$previous"

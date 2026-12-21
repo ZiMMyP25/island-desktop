@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+export OMARCHY_PATH="$HOME/.local/share/island-desktop"
+export OMARCHY_SYSTEM_BIN_DIR="" OMARCHY_PACKAGED_BIN_DIR="$OMARCHY_PATH/bin"
+export PATH="$OMARCHY_PATH/bin:$PATH" XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland
+export TERMINAL=foot
+unset XDG_CONFIG_HOME XDG_STATE_HOME
+if [[ ${1:-} == --verify ]]; then
+  exec Hyprland --verify-config -c "$HOME/.config/island-desktop/hypr/hyprland.lua"
+fi
+if [[ -f $OMARCHY_PATH/titlebars/built-for && $(cat "$OMARCHY_PATH/titlebars/built-for") != "$(pkg-config --modversion hyprland)" ]]; then
+  mv "$OMARCHY_PATH/titlebars/titlebars.so" "$OMARCHY_PATH/titlebars/previous.so" 2>/dev/null || :
+  "$OMARCHY_PATH/bin/island-rebuild" || echo "Floating titlebars unavailable" >&2
+fi
+exec /usr/bin/start-hyprland -- -c "$HOME/.config/island-desktop/hypr/hyprland.lua"

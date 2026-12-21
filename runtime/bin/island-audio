@@ -1,0 +1,14 @@
+#!/bin/bash
+# Expose additional connected NVIDIA HDMI stereo ports without changing card profiles.
+set -eu
+for i in {1..10}; do
+  pactl list short sinks 2>/dev/null | grep -q hdmi && break
+  sleep 1
+done
+pactl -f json list cards | jq -r '.[] | select(.properties["alsa.card_name"]=="HDA NVidia" or .properties["alsa.card_name"]=="HDA NVIDIA") | select(.active_profile=="output:hdmi-stereo") | . as $c | .profiles | to_entries[] | select(.key|test("^output:hdmi-stereo-extra[0-9]+$")) | select(.value.available=="yes" or .value.available==true) | [$c.properties["alsa.card"],(.key|split("extra")[1])] | @tsv' |
+while read -r card port; do
+  [[ $card =~ ^[0-9]+$ && $port =~ ^[0-9]+$ ]] || continue
+  name=island_hdmi_${card}_$port
+  pactl list short sinks | cut -f2 | grep -Fxq "$name" && continue
+  pactl load-module module-alsa-sink device="hdmi:$card,$port" sink_name="$name" sink_properties="device.description=Monitor_$((port+1))" >/dev/null
+done
