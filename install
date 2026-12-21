@@ -128,7 +128,9 @@ cp -a assets/whitesur "$config/icons/"
 cp -a "$config/icons/whitesur" "$state/current/icons"
 printf 'whitesur\n' > "$state/current/icons.name"
 printf 'ristretto\n' > "$state/current/theme.name"
-ln -s "$state/current/theme/backgrounds/0-launch.webp" "$state/current/background"
+cloud=wallhaven-qr5e9r_3440x1440.png
+cp "$base/themes/ristretto/backgrounds/$cloud" "$state/current/theme/backgrounds/"
+ln -s "$state/current/theme/backgrounds/$cloud" "$state/current/background"
 cp -a assets/fonts/. "$fonts/"
 python - "$base" "$config" "$pill" <<'PY'
 from pathlib import Path
@@ -158,6 +160,6 @@ else
 fi
 activating=yes
 enable_startup
-echo 0.1.1 > "$base/.island-version"
+echo 0.1.2 > "$base/.island-version"
 trap - ERR INT TERM
 rmdir "$backup"

@@ -1,4 +1,4 @@
-# Island desktop 0.1.1 · personal preview
+# Island desktop 0.1.2 · personal preview
 
 The default Hyprland desktop for a fresh, up-to-date CachyOS x86-64 installation. The same Dynamic Island, clock, dock, wallpaper carousel, custom lock view and 185 ms desktop motion are included. This is a personal migration build. Keep it private, particularly the local fonts, icon artwork and wallpapers.
 
@@ -17,6 +17,8 @@ Reboot and sign in normally. With Hyprland as the default desktop, your existing
 The installer saves existing hyprland.lua and hyprland.conf files under ~/.config/island-desktop/previous and points the standard Hyprland configuration at Island. It also saves any user Waybar service and Waybar autostart entry, masks waybar.service and disables waybar.desktop for this account. These overrides apply across the account's sessions.
 
 ## First login
+
+Island starts with the Ristretto theme and the original 3440 × 1440 cloud wallpaper. Press Super + Ctrl + W to choose another background.
 
 | Shortcut | Action |
 | --- | --- |
