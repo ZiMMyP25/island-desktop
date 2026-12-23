@@ -10,3 +10,4 @@ gcc cmake ninja pkgconf
 gtk3 playerctl
 wayland-protocols meson libepoxy ffmpeg mpv qrencode
 xorg-xwayland tesseract tesseract-data-eng wf-recorder btop
+lm_sensors ttf-nerd-fonts-symbols-mono

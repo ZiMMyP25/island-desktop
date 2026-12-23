@@ -52,10 +52,15 @@
     "position": "top"
   },
   "cloneSourceRestores": [
-    "jimmy.lock"
+    "jimmy.lock",
+    "jimmy.osd",
+    "jimmy.notifications"
   ],
   "disabledPlugins": [
-    "omarchy.lock", "omarchy.local-models"
+    "omarchy.lock",
+    "omarchy.local-models",
+    "omarchy.osd",
+    "omarchy.notifications"
   ],
   "dock": {
     "pinned": [
@@ -82,6 +87,12 @@
     },
     {
       "id": "jimmy.lock"
+    },
+    {
+      "id": "jimmy.osd"
+    },
+    {
+      "id": "jimmy.notifications"
     }
   ],
   "version": 1

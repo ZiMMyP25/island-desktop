@@ -160,6 +160,6 @@ else
 fi
 activating=yes
 enable_startup
-echo 0.1.2 > "$base/.island-version"
+echo 0.1.3 > "$base/.island-version"
 trap - ERR INT TERM
 rmdir "$backup"

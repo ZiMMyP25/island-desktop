@@ -1,6 +1,14 @@
 [font]
-base-size = 13
+base-size = 15
 
 [bar]
 icon-size = 15
 icon-font = 16
+
+[notifications]
+background       = "#000000"
+background-alpha = 1.0
+text             = "#ffffff"
+border           = "#94caff"
+border-alpha = 0.0
+countdown        = "#94caff"

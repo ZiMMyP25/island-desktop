@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
 import Quickshell.Widgets
 
 ShellRoot {
@@ -23,26 +24,42 @@ ShellRoot {
             calc: [542, 170],
             clip: [542, 392]
         })
-    property color accent: "#7aa2f7"
+    readonly property color accent: "#94caff"
     property string body: Qt.fontFamilies().includes("SF Pro Text") ? "SF Pro Text" : "SF Pro Display"
     property string display: Qt.fontFamilies().includes("SF Compact Display") ? "SF Compact Display" : "SF Pro Display"
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
     }
-    FileView {
-        path: Quickshell.env("HOME") + "/.local/state/omarchy/current/theme/colors.toml"
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            let m = text().match(/accent\s*=\s*"(#[0-9a-fA-F]{6})"/);
-            if (m)
-                root.accent = m[1];
+    property bool thermal: true
+    property var temps: ["—", "—"]
+    Timer {
+        running: root.thermal; interval: 3000; repeat: true; triggeredOnStart: true
+        onTriggered: probe.running = true
+    }
+    Process {
+        id: probe
+        command: ["bash", "-c", `export LC_ALL=C
+            sensors -u 'k10temp-*' | awk '/temp1_input:/ {print $2; exit}'
+            echo ':'
+            timeout 2 nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits`]
+        stdout: StdioCollector {
+            onStreamFinished: root.temps = this.text.split(':').map(v => isFinite(parseFloat(v)) ? Math.round(parseFloat(v)) + '°C' : '—')
         }
+    }
+    readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
+    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+    Timer { id: volumeTimer; interval: 1250 }
+    Connections {
+        target: root.audio
+        function onVolumeChanged() { volumeTimer.restart() }
+        function onMutedChanged() { volumeTimer.restart() }
     }
     signal requested(string page)
     IpcHandler {
         target: "island"
+        function toggleTemps(): void { root.thermal = !root.thermal }
+        function showVolume(): void { volumeTimer.restart() }
         function toggleControl(key: string): void {
             if (["audio", "bt", "display", "network", "profiles"].includes(key))
                 root.requested("toggle-" + key);
@@ -160,7 +177,9 @@ ShellRoot {
                 id: box
                 y: 15
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(win.width - 20, win.size[0])
+                readonly property bool showingVolume: volumeTimer.running && win.page === "idle"
+                readonly property bool showTemps: root.thermal && win.page === "idle" && !showingVolume
+                width: Math.min(win.width - 20, showingVolume ? 266 : showTemps ? 174 : win.size[0])
                 height: win.panelHeight
                 Behavior on width { NumberAnimation { duration: 185; easing.type: Easing.OutCubic } }
                 Behavior on height { NumberAnimation { duration: 185; easing.type: Easing.OutCubic } }
@@ -170,6 +189,12 @@ ShellRoot {
                 readonly property real progress: Math.min(1, Math.max(0, (width - 90) / 564))
                 Text {
                     id: movingClock
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: win.page === "home"
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { root.thermal = !root.thermal; win.show("idle") }
+                    }
                     readonly property real p: win.modal ? (win.prior === "home" ? 1 : 0) : win.closingPanel ? 0 : box.progress
                     text: Qt.formatTime(clock.date, "HH:mm")
                     color: "#cdd6f4"
@@ -181,13 +206,81 @@ ShellRoot {
                     x: (1 - p) * (box.width - width * scale) / 2 + p * 32 + 21 * p * (1 - p)
                     y: win.page === "settings" ? 40 : (box.height - height) / 2 - 11 * p + 1 * (1 - p)
                     z: 2
-                    opacity: win.page === "settings" ? (win.prior === "home" ? Math.max(0, Math.min(1, (85 - win.introTime) / 85)) : 0) : win.modal ? (win.prior === "home" || win.prior === "idle" ? Math.max(0, 1 - win.introTime / 100) : 0) : (win.prior !== "home" && win.page === "idle" ? Math.min(1, Math.max(0, (win.introTime - 15) / 60)) : 1)
+                    Behavior on opacity { enabled: win.page === "idle"; NumberAnimation { duration: 85 } }
+                    opacity: box.showingVolume || box.showTemps ? 0 : win.page === "settings" ? (win.prior === "home" ? Math.max(0, Math.min(1, (85 - win.introTime) / 85)) : 0) : win.modal ? (win.prior === "home" || win.prior === "idle" ? Math.max(0, 1 - win.introTime / 100) : 0) : (win.prior !== "home" && win.page === "idle" ? Math.min(1, Math.max(0, (win.introTime - 15) / 60)) : 1)
+                }
+                Row {
+                    anchors.centerIn: parent; spacing: 16
+                    opacity: box.showTemps ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 100 } }
+                    Repeater {
+                        model: 2
+                        Row {
+                            required property int index
+                            spacing: 7
+                            Text {
+                                text: index ? "󰢮" : ""
+                                font.family: "Symbols Nerd Font Mono"; font.pixelSize: 18
+                                color: index ? "#a6e3cb" : root.accent
+                            }
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: root.temps[index] ?? "—"
+                                font.family: root.body; font.pixelSize: 14; font.weight: Font.DemiBold
+                                color: "#cdd6f4"
+                            }
+                        }
+                    }
+                }
+                Item {
+                    anchors.centerIn: parent
+                    width: parent.width - 28
+                    height: 34
+                    z: 5
+                    opacity: box.showingVolume ? 1 : 0
+                    enabled: box.showingVolume
+                    Behavior on opacity { NumberAnimation { duration: 105 } }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.audio?.muted ? "" : root.audio?.volume > .5 ? "" : ""
+                        font.family: "Symbols Nerd Font Mono"
+                        font.pixelSize: 16
+                        color: "#cdd6f4"
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        anchors.horizontalCenterOffset: -9
+                        width: Math.max(0, parent.width - 80)
+                        height: 6; radius: 3; color: "#383942"
+                        Rectangle {
+                            height: parent.height; radius: 3; color: root.accent
+                            width: parent.width * level
+                            property real level: root.audio?.muted ? 0 : Math.min(1, root.audio?.volume ?? 0)
+                            Behavior on level { NumberAnimation { duration: 95; easing.type: Easing.OutCubic } }
+                        }
+                        MouseArea {
+                            anchors.centerIn: parent; width: parent.width; height: 32
+                            function adjust(x) {
+                                if (!root.audio || !width) return
+                                root.audio.volume = Math.min(1, Math.max(0, x / width))
+                                root.audio.muted = false
+                                volumeTimer.restart()
+                            }
+                            onPressed: e => adjust(e.x)
+                            onPositionChanged: e => { if (pressed) adjust(e.x) }
+                        }
+                    }
+                    Text {
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        text: root.audio?.muted ? "0%" : Math.round((root.audio?.volume ?? 0) * 100) + "%"
+                        font.family: root.body; font.pixelSize: 13; color: "#cdd6f4"
+                    }
                 }
                 HoverHandler {
                     id: hover
                     onHoveredChanged: {
                         if (hovered) {
-                            if (win.page === "idle" && !(win.closingPanel && win.introTime < 180))
+                            if (!box.showingVolume && win.page === "idle" && !(win.closingPanel && win.introTime < 180))
                                 win.show("home");
                         } else if (win.page === "home")
                             Qt.callLater(win.collapseIfOutside);

@@ -50,3 +50,4 @@ end
 for _, entry in ipairs({{"SUPER + CTRL + W","walls"},{"SUPER + CTRL + SPACE","walls"},{"SUPER + CTRL + T","themes"},{"SUPER + SHIFT + CTRL + SPACE","themes"},{"SUPER + ESCAPE","power"}}) do
   o.rebind(entry[1], "Island " .. entry[2], "qs ipc -c island call island openPanel " .. entry[2])
 end
+o.bind("SUPER + ALT + T", "Toggle island clock and temperatures", "qs -c island ipc call island toggleTemps")

@@ -1,4 +1,4 @@
-# Island desktop 0.1.2 · personal preview
+# Island desktop 0.1.3 · personal preview
 
 The default Hyprland desktop for a fresh, up-to-date CachyOS x86-64 installation. The same Dynamic Island, clock, dock, wallpaper carousel, custom lock view and 185 ms desktop motion are included. This is a personal migration build. Keep it private, particularly the local fonts, icon artwork and wallpapers.
 
@@ -20,10 +20,13 @@ The installer saves existing hyprland.lua and hyprland.conf files under ~/.confi
 
 Island starts with the Ristretto theme and the original 3440 × 1440 cloud wallpaper. Press Super + Ctrl + W to choose another background.
 
+Changing volume reveals a draggable slider in the pill. Notifications use Rubik, a translucent black background and blue accents.
+
 | Shortcut | Action |
 | --- | --- |
 | Super, tapped | Search apps and settings |
 | Super + Space | Control center |
+| Super + Alt + T | Toggle the clock and temperatures |
 | Super + Ctrl + W | Wallpapers |
 | Super + Ctrl + T | Themes |
 | Super + Ctrl + A / B / D / N / P | Sound / Bluetooth / display / network / power profiles |
